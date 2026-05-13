@@ -5,6 +5,7 @@ Unitary tests for DiscreteSpectrum & ContinuousSpectrum in spectra.py
 """
 import pytest
 import pandas as pd
+from gatetools.nuclear import EmissionFilter
 from gatetools.nuclear.spectra import DiscreteSpectrum, ContinuousSpectrum
 from gatetools.nuclear.models import KEV_TO_MEV
 
@@ -33,12 +34,23 @@ class TestDiscreteSpectrum:
         result = DiscreteSpectrum(y90, "g").process(raw_discrete_with_excited, no_cut_filter)
         assert 80.0 not in result["intensity"]
 
-    def test_keep_excited_state_for_metastable(self, tc99m1, raw_discrete_with_excited, no_cut_filter):
-        result = DiscreteSpectrum(tc99m1, "g").process(raw_discrete_with_excited, no_cut_filter)
+    def test_keep_excited_state_for_metastable(self, y90m, raw_discrete_with_excited, no_cut_filter):
+        result = DiscreteSpectrum(y90m, "g").process(raw_discrete_with_excited, no_cut_filter)
         assert set([ 80.0,  15.0,   5.0]) == set(result["intensity"])
+ 
+    def test_base_intensity_registered_in_filter(self, y90, raw_discrete, no_cut_filter):
+        DiscreteSpectrum(y90, "g").process(raw_discrete, no_cut_filter)
+        assert no_cut_filter._base_intensity["g"] == pytest.approx(100.0)
+ 
+    def test_cut_intensity_registered_in_filter(self, y90, raw_discrete, no_cut_filter):
+        DiscreteSpectrum(y90, "g").process(raw_discrete, no_cut_filter)
+        # Sans coupure, cut_intensity == base_intensity
+        assert no_cut_filter._cut_intensity["g"] == pytest.approx(100.0)
 
-
-
-
+    def test_intensity_cut_applied(self, y90, raw_discrete):
+        f = EmissionFilter(i_cut=0, e_cut=200)
+        result = DiscreteSpectrum(y90, "g").process(raw_discrete, f)
+        assert (result["energy"] > 200.0).all()
+        
 class TestContinuousSpectrum:
     pass

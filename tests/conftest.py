@@ -13,6 +13,11 @@ def y90():
     return Nuclide(name="y", A=90)
 
 @pytest.fixture
+def y90m():
+    """Y90 metastable"""
+    return Nuclide(name="y", A=90, metastable=1)
+
+@pytest.fixture
 def tc99m1():
     """Isomer Tc99: tests for metastable case"""
     return Nuclide(name="tc", A=99, metastable=1)
