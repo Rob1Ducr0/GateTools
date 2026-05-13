@@ -10,11 +10,6 @@ from gatetools.nuclear import Nuclide, EmissionFilter, IAEALivechartClient
 @pytest.fixture
 def y90():
     """Y90: mainly beta emission"""
-    return Nuclide(ame="y", A=90)
-
-@pytest.fixture
-def y90():
-    """Y90: mainly beta emission"""
     return Nuclide(name="y", A=90)
 
 @pytest.fixture
