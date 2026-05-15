@@ -53,4 +53,36 @@ class TestDiscreteSpectrum:
         assert (result["energy"] > 200.0).all()
         
 class TestContinuousSpectrum:
-    pass
+
+    def test_empty_decay_returns_empty(self, y90, raw_bins, no_cut_filter):
+        result = ContinuousSpectrum(y90, "bm").process(pd.DataFrame(), raw_bins, no_cut_filter)
+        assert result["bm"].empty
+ 
+    def test_energy_converted_from_kev_to_mev(self, y90, raw_decay_rads_beta, raw_bins, no_cut_filter):
+        result = ContinuousSpectrum(y90, "bm").process(raw_decay_rads_beta, raw_bins, no_cut_filter)
+        # Les bins vont jusqu'à 2000 keV → 2.0 MeV mais dernire bins de 2 MeV dn_de = 0 donc prends avant dernier bin
+        assert result["bm_0"]["bin_en"].max() == pytest.approx(1.9591836733, rel=1e-2)
+ 
+    def test_returns_only_bin_en_and_dn_de_columns(self, y90, raw_decay_rads_beta, raw_bins, no_cut_filter):
+        result = ContinuousSpectrum(y90, "bm").process(raw_decay_rads_beta, raw_bins, no_cut_filter)
+        assert set(result["bm_0"].columns) == {"bin_en", "dn_de"}
+ 
+    def test_ground_state_keeps_only_p_energy_zero(self, y90, raw_decay_rads_beta, raw_bins_multistate, no_cut_filter):
+        """Pour un nucléide non-métastable, seuls les bins p_energy==0 sont gardés."""
+        result = ContinuousSpectrum(y90, "bm").process(raw_decay_rads_beta, raw_bins_multistate, no_cut_filter)
+        # raw_bins_multistate a 30 lignes par p_energy
+        print(result["bm_0"])
+        print(raw_bins_multistate[raw_bins_multistate["p_energy"] == 0])
+        assert len(result["bm_0"]) == 30
+ 
+    def test_base_intensity_registered_in_filter(self, y90, raw_decay_rads_beta, raw_bins, no_cut_filter):
+        ContinuousSpectrum(y90, "bm").process(raw_decay_rads_beta, raw_bins, no_cut_filter)
+        # p_energy=0 → intensity_beta sum = 100.0 + 100.0 = 200.0
+        assert no_cut_filter._base_intensity["bm"] == pytest.approx(200.0)
+ 
+    def test_energy_cut_reduces_output(self, y90, raw_decay_rads_beta, raw_bins):
+        f_no_cut   = __import__('gatetools.nuclear.filters', fromlist=['EmissionFilter']).EmissionFilter(e_cut=0.0)
+        f_with_cut = __import__('gatetools.nuclear.filters', fromlist=['EmissionFilter']).EmissionFilter(e_cut=1.0)
+        full = ContinuousSpectrum(y90, "bm").process(raw_decay_rads_beta, raw_bins, f_no_cut)
+        cut  = ContinuousSpectrum(y90, "bm").process(raw_decay_rads_beta, raw_bins, f_with_cut)
+        assert len(cut) <= len(full)

@@ -113,9 +113,9 @@ def raw_bins():
     energies = np.linspace(0, 2000, 50)
     dn_de    = np.maximum(0.0, 1.0 - energies / 2000.0)
     return pd.DataFrame({
-        "bin_en":   energies,
-        "dn_de":    dn_de,
-        "p_energy": np.zeros(50),
+        "bin_en":    energies,
+        "dn_de":     dn_de,
+        "p_energy":  0,
         "d_z":       40,
         "d_n":       50,
         "d_symbol":  "Zr",
@@ -129,8 +129,8 @@ def raw_bins_multistate():
     """
     Dummy bin_beta with two p_energy (for metastable nuclides)
     """
-    energies = np.linspace(0, 2000, 30)
-    dn_de    = np.maximum(0.0, 1.0 - energies / 2000.0)
+    energies = np.linspace(0.1, 2000, 30)
+    dn_de    = np.maximum(0.1, 1.0 - energies / 2000.0)
     df_0   = pd.DataFrame({
         "bin_en": energies, 
         "dn_de": dn_de,       
