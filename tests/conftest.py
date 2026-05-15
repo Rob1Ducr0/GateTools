@@ -1,6 +1,8 @@
 import pytest
 import numpy as np
 import pandas as pd
+from unittest.mock import MagicMock
+
 from gatetools.nuclear import Nuclide, EmissionFilter, IAEALivechartClient
 
 # -----------------------------
@@ -155,3 +157,27 @@ def raw_bins_multistate():
         })
 
     return pd.concat([df_0, df_682], ignore_index=True)
+
+
+# --------------------------
+# Fixtures: mock client
+# --------------------------
+
+@pytest.fixture
+def mock_client():
+    """
+    IAEALivechartClient mocké - aucun appek réseau.
+    Retourne des DataFrames synthétiques selon (rad_type, fields)
+    """
+
+    client = MagicMock(spec=IAEALivechartClient)
+
+    def _side_effect(nuclide, rad_type, fields):
+        if fields == "bin_beta":
+            return raw_bins
+        if fields == "decay_rads" and rad_type in ("bm", "bp"):
+            return raw_decay_rads_beta
+        return raw_discrete
+
+    client.query.side_effect = _side_effect
+    return client
