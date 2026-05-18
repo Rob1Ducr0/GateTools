@@ -164,7 +164,7 @@ def raw_bins_multistate():
 # --------------------------
 
 @pytest.fixture
-def mock_client():
+def mock_client(raw_discrete, raw_decay_rads_beta, raw_bins):
     """
     IAEALivechartClient mocké - aucun appek réseau.
     Retourne des DataFrames synthétiques selon (rad_type, fields)
